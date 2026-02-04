@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Binary / Decimal Converter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont;
+  background:#f4f7fb;
+}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,#2fa4e7,#1e88d8);
+  padding:26px 40px;
+  color:#fff;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.header h1{margin:0;font-size:28px}
+.header p{margin:0;font-size:15px}
+
+/* CARD */
+.card{
+  max-width:1200px;
+  margin:30px auto;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+  padding:20px;
+}
+
+/* TOP ROW */
+.top-row{
+  display:grid;
+  grid-template-columns:200px 1fr 200px;
+  align-items:center;
+  margin-bottom:15px;
+}
+select{
+  padding:10px 12px;
+  border-radius:6px;
+  border:1px solid #d1d5db;
+}
+.swap{
+  text-align:center;
+  font-size:26px;
+  cursor:pointer;
+}
+
+/* TEXTAREAS */
+.textarea-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  border:1px solid #d1d5db;
+  border-radius:8px;
+  overflow:hidden;
+}
+textarea{
+  height:260px;
+  border:none;
+  padding:18px;
+  font-size:16px;
+  resize:none;
+}
+textarea:first-child{
+  border-right:1px solid #d1d5db;
+}
+textarea:focus{outline:none}
+
+/* FOOTER */
+.footer{
+  position:relative;
+  margin-top:18px;
+  height:50px;
+}
+
+/* CONVERT BUTTON CENTER */
+.convert-btn{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  background:#2fa4e7;
+  border:none;
+  padding:12px 46px;
+  color:#fff;
+  font-size:16px;
+  border-radius:6px;
+  cursor:pointer;
+}
+.convert-btn:hover{background:#1e88d8}
+
+/* ICONS RIGHT */
+.icons{
+  position:absolute;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  gap:18px;
+}
+.icon{
+  font-size:22px;
+  cursor:pointer;
+  transition:transform .2s;
+}
+.icon:hover{transform:scale(1.25)}
+
+/* MOBILE */
+@media(max-width:900px){
+  .header{
+    flex-direction:column;
+    text-align:center;
+    gap:6px;
+  }
+  .top-row{
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  .swap{transform:rotate(90deg)}
+  .textarea-row{
+    grid-template-columns:1fr;
+  }
+  textarea:first-child{
+    border-right:none;
+    border-bottom:1px solid #d1d5db;
+  }
+  .footer{
+    height:auto;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .convert-btn{
+    position:static;
+    transform:none;
+  }
+  .icons{
+    position:static;
+    transform:none;
+    justify-content:center;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+<h1 id="headerTitle">Binary / Decimal Converter</h1>
+<p id="headerDesc">Convert binary numbers to decimal and vice-versa.</p>
+
+</div>
+
+<!-- TOOL -->
+<div class="card">
+
+  <!-- SELECT -->
+  <div class="top-row">
+   
+    <select id="from" onchange="updateUI()">
+  <option value="decimal">DECIMAL</option>
+  <option value="binary">BINARY</option>
+</select>
+
+<div class="swap" onclick="swap()">⇄</div>
+
+<select id="to" onchange="updateUI()">
+  <option value="binary">BINARY</option>
+  <option value="decimal">DECIMAL</option>
+</select>
+
+  </div>
+
+  <!-- TEXTAREAS -->
+  <div class="textarea-row">
+    <textarea id="input" placeholder="Enter value..."></textarea>
+    <textarea id="output" readonly></textarea>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <button class="convert-btn" onclick="convert()">Convert</button>
+
+    <div class="icons">
+      <span class="icon" onclick="downloadResult()" title="Download">⬇️</span>
+      <span class="icon" onclick="copyResult()" title="Copy">📋</span>
+      <span class="icon" onclick="resetAll()" title="Reset">🗑️</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function convert(){
+  const from=document.getElementById("from").value;
+  const to=document.getElementById("to").value;
+  const input=document.getElementById("input").value.trim();
+  const output=document.getElementById("output");
+
+  if(!input){ output.value=""; return; }
+
+  if(from==="decimal" && to==="binary"){
+    if(!/^[0-9]+$/.test(input)){ alert("Invalid decimal number"); return; }
+    output.value = Number(input).toString(2);
+  }
+  else if(from==="binary" && to==="decimal"){
+    if(!/^[01]+$/.test(input)){ alert("Invalid binary number"); return; }
+    output.value = parseInt(input,2);
+  }
+  else{
+    output.value=input;
+  }
+}
+
+function swap(){
+  const from = document.getElementById("from");
+  const to = document.getElementById("to");
+  const input = document.getElementById("input");
+  const output = document.getElementById("output");
+
+  // swap dropdown values
+  const temp = from.value;
+  from.value = to.value;
+  to.value = temp;
+
+  // swap text areas
+  [input.value, output.value] = [output.value, input.value];
+
+  updateUI();
+
+  function updateUI(){
+  updateHeaderText();
+  updatePlaceholder();
+}
+
+}
+
+
+function copyResult(){
+  const text=document.getElementById("output").value;
+  if(!text){ alert("Nothing to copy"); return; }
+  navigator.clipboard.writeText(text);
+}
+
+function downloadResult(){
+  const text=document.getElementById("output").value;
+  if(!text){ alert("Nothing to download"); return; }
+  const blob=new Blob([text],{type:"text/plain"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="result.txt";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetAll(){
+  document.getElementById("input").value="";
+  document.getElementById("output").value="";
+}
+
+function updatePlaceholder() {
+  const from = document.getElementById("from").value;
+  const input = document.getElementById("input");
+
+  input.placeholder =
+    from === "decimal"
+    ? "Enter decimal value..."
+    : "Enter binary value...";
+}
+
+
+function updateHeaderText(){
+  const from = document.getElementById("from").value;
+  const header = document.getElementById("headerTitle");
+  const desc = document.getElementById("headerDesc");
+
+  if(from === "decimal"){
+    header.textContent = "Decimal to Binary Converter";
+    desc.textContent = "Convert decimal numbers to binary.";
+  } else {
+    header.textContent = "Binary to Decimal Converter";
+    desc.textContent = "Convert binary numbers to decimal.";
+  }
+}
+
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
